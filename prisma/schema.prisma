@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum FinancialGoalMode {
+  GET_OUT_OF_DEBT
+  BUILD_HABITS
+  START_INVESTING
+  WEALTH_GROWTH
+}
+
+enum RiskProfile {
+  CONSERVATIVE
+  MODERATE
+  AGGRESSIVE
+}
+
+enum AccountType {
+  CHECKING
+  CREDIT_CARD
+  SAVINGS
+  INVESTMENT
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+model User {
+  id                  String            @id @default(uuid())
+  name                String
+  email               String            @unique
+  passwordHash        String            @map("password_hash")
+  // Perfil 100% personalizável
+  goalMode            FinancialGoalMode @default(BUILD_HABITS) @map("goal_mode")
+  riskProfile         RiskProfile       @default(CONSERVATIVE) @map("risk_profile")
+  monthlyIncome       Float             @default(0) @map("monthly_income")
+  essentialsBudgetPct Int               @default(50) @map("essentials_budget_pct")
+  lifestyleBudgetPct  Int               @default(30) @map("lifestyle_budget_pct")
+  savingsBudgetPct    Int               @default(20) @map("savings_budget_pct")
+  emergencyMonthsGoal Int               @default(6) @map("emergency_months_goal")
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+
+  accounts     BankAccount[]
+  transactions Transaction[]
+  debts        Debt[]
+  habits       FinancialHabit[]
+
+  @@map("users")
+}
+
+model BankAccount {
+  id           String      @id @default(uuid())
+  userId       String      @map("user_id")
+  institution  String      // Nubank, Inter, Itaú, Santander, C6, Mercado Pago
+  name         String
+  type         AccountType @default(CHECKING)
+  balance      Float       @default(0)
+  creditLimit  Float?      @map("credit_limit")
+  dueDay       Int?        @map("due_day")
+  openFinance  Boolean     @default(false) @map("open_finance")
+  createdAt    DateTime    @default(now()) @map("created_at")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@index([userId])
+  @@map("bank_accounts")
+}
+
+model Transaction {
+  id          String          @id @default(uuid())
+  userId      String          @map("user_id")
+  accountId   String?         @map("account_id")
+  type        TransactionType
+  category    String          // Alimentacao, Delivery, Transporte, Moradia, Assinatura, Salario, Lazer, Divida, Outros
+  description String
+  amount      Float
+  isRecurring Boolean         @default(false) @map("is_recurring")
+  source      String          @default("CHAT") // CHAT | CSV_IMPORT | OFX_IMPORT | OPEN_FINANCE | MANUAL
+  dedupHash   String?         @map("dedup_hash")
+  occurredAt  DateTime        @default(now()) @map("occurred_at")
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account BankAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, dedupHash])
+  @@index([userId, occurredAt])
+  @@map("transactions")
+}
+
+model Debt {
+  id                String   @id @default(uuid())
+  userId            String   @map("user_id")
+  creditor          String   // Ex: Cartão Nubank, Cheque Especial, Empréstimo
+  totalBalance      Float    @map("total_balance")
+  monthlyInterestPct Float   @map("monthly_interest_pct") // Ex: 12.5 (% ao mês!)
+  minMonthlyPayment Float    @map("min_monthly_payment")
+  paidOff           Boolean  @default(false) @map("paid_off")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("debts")
+}
+
+model FinancialHabit {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  title       String
+  frequency   String   @default("SEMANAL") // DIARIO | SEMANAL | MENSAL
+  completed   Boolean  @default(false)
+  streakDays  Int      @default(0) @map("streak_days")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("financial_habits")
+}

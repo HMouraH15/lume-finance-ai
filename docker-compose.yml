@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: lume-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lume
+      POSTGRES_PASSWORD: lume_dev_pass
+      POSTGRES_DB: lume_finance
+    ports:
+      - "5434:5432"
+    volumes:
+      - lume_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lume -d lume_finance"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: lume-finance-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgresql://lume:lume_dev_pass@postgres:5432/lume_finance?schema=public
+      JWT_SECRET: lume-dev-secret-change-me
+      AI_PROVIDER: auto
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "3002:3002"
+
+volumes:
+  lume_pgdata:

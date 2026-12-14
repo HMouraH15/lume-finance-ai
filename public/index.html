@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Lume Finance AI — Sua Secretária Financeira Pessoal 100% Gratuita</title>
+<style>
+:root {
+  --bg: #071117;
+  --elev: #0e1d26;
+  --card: #132733;
+  --soft: #1b3646;
+  --border: #25485c;
+  --text: #f1f5f9;
+  --muted: #94b3c4;
+  --primary: #10b981;
+  --primary2: #06b6d4;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); padding-bottom: 84px; }
+header {
+  position: sticky; top: 0; z-index: 50; background: var(--elev);
+  border-bottom: 1px solid var(--border); padding: 12px 16px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.brand { font-weight: 900; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+.pill { font-size: .72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(16,185,129,.18); color: var(--primary); }
+main { max-width: 740px; margin: 0 auto; padding: 14px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kpi { background: var(--elev); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+.kpi-lbl { font-size: .72rem; color: var(--muted); text-transform: uppercase; font-weight: 800; }
+.kpi-val { font-size: 1.3rem; font-weight: 900; margin-top: 4px; }
+label { font-size: .8rem; font-weight: 700; color: var(--muted); }
+input, select, textarea {
+  width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--elev); color: var(--text); font-size: .95rem; margin: 4px 0 10px; font-family: inherit;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 12px 16px; border-radius: 14px; border: none; font-weight: 800;
+  font-size: .94rem; cursor: pointer; min-height: 44px; width: 100%;
+}
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary2)); color: #022c22; }
+.btn-sec { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
+.btn-sm { width: auto; min-height: 34px; padding: 6px 12px; font-size: .78rem; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chip { background: var(--soft); border: 1px solid var(--border); color: var(--text); padding: 7px 11px; border-radius: 999px; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.chat-box { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; margin-bottom: 12px; }
+.bubble { padding: 12px 14px; border-radius: 16px; max-width: 88%; font-size: .92rem; line-height: 1.45; }
+.bubble.bot { background: var(--elev); border: 1px solid var(--border); align-self: flex-start; }
+.bubble.me { background: linear-gradient(135deg, var(--primary), var(--primary2)); color: #022c22; font-weight: 700; align-self: flex-end; }
+.alert { padding: 12px; border-radius: 12px; font-size: .88rem; margin: 8px 0; background: rgba(16,185,129,.12); border-left: 4px solid var(--primary); }
+.alert.high { background: rgba(248,113,113,.13); border-left-color: var(--danger); }
+.alert.med { background: rgba(251,191,36,.13); border-left-color: var(--warning); }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.row:last-child { border-bottom: none; }
+.bnav {
+  position: fixed; bottom: 0; left: 0; right: 0; background: var(--elev);
+  border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 6px 4px; z-index: 50;
+}
+.bnav button {
+  background: none; border: none; color: var(--muted); font-weight: 700; font-size: .7rem;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 8px; border-radius: 12px; cursor: pointer;
+}
+.bnav button.active { color: var(--primary); background: rgba(16,185,129,.14); }
+.bnav span { font-size: 1.2rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">✨ Lume Finance AI <span class="pill" id="hdrMode">100% Grátis</span></div>
+  <button class="btn btn-sec btn-sm" id="logoutBtn" style="display:none;" onclick="logout()">Sair</button>
+</header>
+
+<main id="app"></main>
+
+<nav class="bnav" id="bnav" style="display:none;">
+  <button data-t="chat" onclick="nav('chat')"><span>💬</span>Secretária</button>
+  <button data-t="plan" onclick="nav('plan')"><span>🎯</span>Plano</button>
+  <button data-t="wallet" onclick="nav('wallet')"><span>💳</span>Contas</button>
+  <button data-t="invest" onclick="nav('invest')"><span>📈</span>Investir</button>
+  <button data-t="profile" onclick="nav('profile')"><span>⚙️</span>Perfil</button>
+</nav>
+
+<script>
+const TK = 'lume_jwt', UK = 'lume_user';
+let tab = 'chat', authMode = 'login';
+const chatLog = [{ who: 'bot', agent: 'Secretária Lume ✨', text: 'Oi! Sou a Lume, sua secretária financeira pessoal 100% gratuita. Pode falar comigo como no WhatsApp: "Gastei 48,90 no iFood", "Como saio do vermelho?" ou "Qual corretora escolher?"!' }];
+
+const tok = () => localStorage.getItem(TK);
+const usr = () => { try { return JSON.parse(localStorage.getItem(UK) || 'null'); } catch { return null; } };
+const fmt = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+
+async function api(path, opts = {}) {
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+  if (tok()) headers.Authorization = 'Bearer ' + tok();
+  const r = await fetch('/api' + path, { ...opts, headers });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(Array.isArray(d.message) ? d.message.join(', ') : (d.message || 'Erro HTTP ' + r.status));
+  return d;
+}
+
+function logout() { localStorage.removeItem(TK); localStorage.removeItem(UK); boot(); }
+function nav(t) { tab = t; document.querySelectorAll('.bnav button').forEach(b => b.classList.toggle('active', b.dataset.t === t)); render(); }
+
+function renderAuth() {
+  const isReg = authMode === 'register';
+  document.getElementById('bnav').style.display = 'none';
+  document.getElementById('logoutBtn').style.display = 'none';
+  document.getElementById('app').innerHTML = `
+    <div class="card" style="margin-top:20px;">
+      <h1 style="margin:0 0 6px;font-size:1.4rem;">✨ Lume Finance AI</h1>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:.9rem;">Sua secretária financeira com IA 100% gratuita e personalizável — para sair do vermelho, criar hábitos ou começar a investir!</p>
+      ${isReg ? '<label>Seu nome</label><input id="aName" placeholder="Ex: Hellen Moura"><label>Qual seu objetivo principal hoje?</label><select id="aGoal"><option value="GET_OUT_OF_DEBT">🔴 Sair do Vermelho e Quitar Dívidas</option><option value="BUILD_HABITS" selected>🟢 Criar Hábitos Financeiros e Reserva</option><option value="START_INVESTING">📈 Começar a Investir e Escolher Corretora</option><option value="WEALTH_GROWTH">🚀 Multiplicar Patrimônio</option></select><label>Renda mensal aproximada (R$)</label><input id="aInc" type="number" value="5000">' : ''}
+      <label>E-mail</label><input id="aEmail" type="email" placeholder="voce@email.com">
+      <label>Senha (mín. 6 caracteres)</label><input id="aPass" type="password" placeholder="••••••">
+      <div id="aErr" style="color:var(--danger);font-weight:700;font-size:.86rem;margin-bottom:8px;"></div>
+      <button class="btn btn-primary" onclick="doAuth()">${isReg ? 'Criar Conta Gratuita 🚀' : 'Entrar'}</button>
+      <button class="btn btn-sec" style="margin-top:8px;" onclick="authMode='${isReg?'login':'register'}';renderAuth()">${isReg ? 'Já tenho conta' : 'Criar conta gratuita'}</button>
+    </div>
+  `;
+}
+
+async function doAuth() {
+  const err = document.getElementById('aErr'); err.textContent = '';
+  try {
+    const email = document.getElementById('aEmail').value.trim();
+    const password = document.getElementById('aPass').value;
+    const body = authMode === 'register'
+      ? { name: document.getElementById('aName').value.trim(), email, password, goalMode: document.getElementById('aGoal').value, monthlyIncome: Number(document.getElementById('aInc').value) || 0 }
+      : { email, password };
+    const res = await api(authMode === 'register' ? '/auth/register' : '/auth/login', { method: 'POST', body: JSON.stringify(body) });
+    localStorage.setItem(TK, res.accessToken);
+    localStorage.setItem(UK, JSON.stringify(res.user));
+    boot();
+  } catch (e) { err.textContent = e.message; }
+}
+
+async function render() {
+  const el = document.getElementById('app');
+  if (tab === 'chat') {
+    el.innerHTML = `
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:1.1rem;">💬 Secretária Financeira Lume</h2>
+        <div class="chat-box" id="chatBox">
+          ${chatLog.map(m => `<div class="bubble ${m.who}">${m.agent ? `<div style="font-size:.72rem;color:var(--primary);font-weight:800;margin-bottom:3px;">${m.agent}</div>` : ''}${m.text}</div>`).join('')}
+        </div>
+        <div class="chip-row">
+          <button class="chip" onclick="sendChat('Gastei 48,90 no iFood hoje')">🍔 Gastei 48,90 iFood</button>
+          <button class="chip" onclick="sendChat('Como sair do vermelho mais rápido?')">🔴 Sair do vermelho</button>
+          <button class="chip" onclick="sendChat('Quais alertas preditivos eu tenho?')">🕵️ Ver alertas</button>
+          <button class="chip" onclick="sendChat('Qual a melhor corretora taxa zero?')">📈 Melhor corretora</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <input id="chatInp" style="margin:0;flex:1;" placeholder="Fale um gasto ou pergunte algo..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="btn btn-primary btn-sm" onclick="sendChat()">Enviar</button>
+        </div>
+      </div>
+    `;
+    const cb = document.getElementById('chatBox'); cb.scrollTop = cb.scrollHeight;
+  } else if (tab === 'plan') {
+    el.innerHTML = '<div class="card">Montando seu Plano de Ação Personalizado...</div>';
+    const [plan, ov] = await Promise.all([api('/agents/action-plan'), api('/wallet/overview')]);
+    el.innerHTML = `
+      <div class="card">
+        <span class="pill">${plan.goalLabel}</span>
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="kpi"><div class="kpi-lbl">Receita Mês</div><div class="kpi-val">${fmt(plan.snapshot.monthIncome)}</div></div>
+          <div class="kpi"><div class="kpi-lbl">Gastos Mês</div><div class="kpi-val">${fmt(plan.snapshot.monthExpense)}</div></div>
+          <div class="kpi"><div class="kpi-lbl">Saldo Livre</div><div class="kpi-val" style="color:${plan.snapshot.monthlySurplus>=0?'var(--primary)':'var(--danger)'};">${fmt(plan.snapshot.monthlySurplus)}</div></div>
+          <div class="kpi"><div class="kpi-lbl">Reserva (${plan.snapshot.emergencyProgressPct}%)</div><div class="kpi-val">${fmt(plan.snapshot.emergencyTarget)}</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;">🎯 Seu Plano de Ação (30 / 60 / 90 Dias)</h3>
+        ${plan.actionSteps.map(s => `<div class="alert"><b>${s.horizon} — ${s.title}:</b><br>${s.detail}</div>`).join('')}
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;">🔥 Estratégia de Dívidas (${plan.debtStrategy.recommendedMethod})</h3>
+        <p style="font-size:.88rem;margin:0 0 8px;">${plan.debtStrategy.recommendedMethodSummary}</p>
+        ${plan.debtStrategy.avalancheOrder.map((d, i) => `<div class="row"><div><b>#${i+1} ${d.creditor}</b><div style="font-size:.78rem;color:var(--danger);">Juros: ${d.interestPct}% ao mês</div></div><b>${fmt(d.balance)}</b></div>`).join('')}
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;">✅ Seus Hábitos Financeiros</h3>
+        ${(ov.habits||[]).map(h => `<div class="row" style="cursor:pointer;" onclick="toggleHabit('${h.id}')"><div>${h.completed?'✅':'⬜'} <b>${h.title}</b> <span class="pill">${h.frequency}</span></div><span>🔥 ${h.streakDays}</span></div>`).join('') || '<p style="font-size:.85rem;color:var(--muted);">Adicione um hábito abaixo!</p>'}
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <input id="hTitle" style="margin:0;flex:1;" placeholder="Ex: Não pedir delivery de seg a qui">
+          <button class="btn btn-primary btn-sm" onclick="addHabit()">+</button>
+        </div>
+      </div>
+    `;
+  } else if (tab === 'wallet') {
+    const [ov, al] = await Promise.all([api('/wallet/overview'), api('/agents/alerts')]);
+    el.innerHTML = `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <h2 style="margin:0;font-size:1.1rem;">💳 Patrimônio Unificado</h2>
+          <button class="btn btn-primary btn-sm" onclick="demoOpenFinance()">🏦 Open Finance Demo</button>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="kpi"><div class="kpi-lbl">Saldo em Contas</div><div class="kpi-val" style="color:var(--primary);">${fmt(ov.patrimony.totalCash)}</div></div>
+          <div class="kpi"><div class="kpi-lbl">Cartões + Dívidas</div><div class="kpi-val" style="color:var(--danger);">${fmt(ov.patrimony.totalCardDebt + ov.patrimony.totalDebts)}</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;">🕵️ Sentinel Preditivo (${al.totalAlerts} alerta(s))</h3>
+        ${al.alerts.length ? al.alerts.map(a => `<div class="alert ${a.severity==='HIGH'?'high':'med'}"><b>${a.title}</b><br>${a.message}</div>`).join('') : '<div class="alert">✅ Nenhuma cobrança duplicada ou anomalia detectada!</div>'}
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;">🔴 Cadastrar Dívida (para Plano Avalanche / Bola de Neve)</h3>
+        <input id="dCred" placeholder="Credor (ex: Rotativo Cartão Nubank)">
+        <div class="grid-2">
+          <input id="dBal" type="number" placeholder="Saldo Devedor (R$)">
+          <input id="dInt" type="number" step="0.1" placeholder="Juros % ao mês (ex: 12.5)">
+        </div>
+        <button class="btn btn-sec" onclick="addDebt()">Salvar Dívida</button>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;">📥 Importar Extrato CSV (Dedup Automático)</h3>
+        <textarea id="csvTxt" rows="3" placeholder="14/12/2026;iFood Jantar;-62.50&#10;14/12/2026;Salário;5200.00"></textarea>
+        <button class="btn btn-primary" onclick="importCsv()">Importar Extrato</button>
+      </div>
+    `;
+  } else if (tab === 'invest') {
+    const inv = await api('/agents/investments');
+    el.innerHTML = `
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-size:1.1rem;">📈 Guia de Investimentos (${inv.riskProfile})</h2>
+        <div class="alert">${inv.readinessMessage}</div>
+        ${inv.suggestedAllocation.map(a => `<div class="row"><div><b>${a.bucket}</b><div style="font-size:.8rem;color:var(--muted);">${a.examples} — ${a.why}</div></div><span class="pill">${a.pct}%</span></div>`).join('')}
+        <p style="font-size:.74rem;color:var(--muted);margin-top:8px;">ℹ️ ${inv.disclaimer}</p>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;">🏦 Melhores Corretoras Taxa Zero (Brasil)</h3>
+        ${inv.recommendedBrokers.map(b => `<div class="row" style="flex-direction:column;align-items:flex-start;"><div><b>${b.name}</b> <span class="pill">${b.custodyFee}</span></div><div style="font-size:.82rem;color:var(--muted);">${b.bestFor} · ${b.minInitial}</div></div>`).join('')}
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8px;">🧮 Simulador de Juros Compostos</h3>
+        <div class="grid-2">
+          <div><label>Inicial (R$)</label><input id="sIni" type="number" value="500"></div>
+          <div><label>Por mês (R$)</label><input id="sMes" type="number" value="400"></div>
+          <div><label>Taxa % ao ano</label><input id="sTax" type="number" step="0.5" value="11.5"></div>
+          <div><label>Meses</label><input id="sPra" type="number" value="36"></div>
+        </div>
+        <button class="btn btn-primary" onclick="simCompound()">Simular Crescimento</button>
+        <div id="sOut" style="margin-top:10px;"></div>
+      </div>
+    `;
+  } else if (tab === 'profile') {
+    const p = await api('/auth/me');
+    el.innerHTML = `
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:1.1rem;">⚙️ Personalizar 100% do seu Lume</h2>
+        <label>Objetivo Principal</label>
+        <select id="pGoal">
+          <option value="GET_OUT_OF_DEBT" ${p.goalMode==='GET_OUT_OF_DEBT'?'selected':''}>🔴 Sair do Vermelho / Quitar Dívidas</option>
+          <option value="BUILD_HABITS" ${p.goalMode==='BUILD_HABITS'?'selected':''}>🟢 Criar Hábitos Financeiros & Reserva</option>
+          <option value="START_INVESTING" ${p.goalMode==='START_INVESTING'?'selected':''}>📈 Começar a Investir</option>
+          <option value="WEALTH_GROWTH" ${p.goalMode==='WEALTH_GROWTH'?'selected':''}>🚀 Multiplicar Patrimônio</option>
+        </select>
+        <label>Perfil de Investidor</label>
+        <select id="pRisk">
+          <option value="CONSERVATIVE" ${p.riskProfile==='CONSERVATIVE'?'selected':''}>🛡️ Conservador (Segurança primeiro)</option>
+          <option value="MODERATE" ${p.riskProfile==='MODERATE'?'selected':''}>⚖️ Moderado (Equilíbrio)</option>
+          <option value="AGGRESSIVE" ${p.riskProfile==='AGGRESSIVE'?'selected':''}>🚀 Arrojado (Longo prazo)</option>
+        </select>
+        <label>Renda Mensal (R$)</label><input id="pInc" type="number" value="${p.monthlyIncome}">
+        <div class="grid-2">
+          <div><label>% Essenciais</label><input id="pEss" type="number" value="${p.essentialsBudgetPct}"></div>
+          <div><label>% Poupança/Quitação</label><input id="pSav" type="number" value="${p.savingsBudgetPct}"></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveProfile()">Salvar Personalização ✓</button>
+      </div>
+    `;
+  }
+}
+
+async function sendChat(preset) {
+  const inp = document.getElementById('chatInp');
+  const text = preset || (inp ? inp.value.trim() : '');
+  if (!text) return;
+  chatLog.push({ who: 'me', text });
+  if (inp) inp.value = '';
+  render();
+  try {
+    const res = await api('/agents/chat', { method: 'POST', body: JSON.stringify({ message: text }) });
+    chatLog.push({ who: 'bot', agent: res.agent, text: res.reply });
+  } catch (e) {
+    chatLog.push({ who: 'bot', agent: 'Lume', text: 'Ops: ' + e.message });
+  }
+  render();
+}
+async function demoOpenFinance() { await api('/wallet/open-finance/demo-sync', { method: 'POST' }); render(); }
+async function addDebt() {
+  await api('/wallet/debts', { method: 'POST', body: JSON.stringify({ creditor: document.getElementById('dCred').value, totalBalance: Number(document.getElementById('dBal').value), monthlyInterestPct: Number(document.getElementById('dInt').value), minMonthlyPayment: 100 }) });
+  nav('plan');
+}
+async function importCsv() {
+  const r = await api('/wallet/import-statement', { method: 'POST', body: JSON.stringify({ content: document.getElementById('csvTxt').value }) });
+  alert(`Importadas: ${r.imported} | Duplicadas ignoradas: ${r.skippedDuplicates}`);
+  render();
+}
+async function addHabit() {
+  const t = document.getElementById('hTitle').value.trim(); if (!t) return;
+  await api('/wallet/habits', { method: 'POST', body: JSON.stringify({ title: t, frequency: 'DIARIO' }) });
+  render();
+}
+async function toggleHabit(id) { await api(`/wallet/habits/${id}/toggle`, { method: 'PATCH' }); render(); }
+async function simCompound() {
+  const r = await api('/agents/investments/simulate', { method: 'POST', body: JSON.stringify({ initialAmount: Number(document.getElementById('sIni').value), monthlyContribution: Number(document.getElementById('sMes').value), annualRatePct: Number(document.getElementById('sTax').value), months: Number(document.getElementById('sPra').value) }) });
+  document.getElementById('sOut').innerHTML = `<div class="alert"><b>Total investido:</b> ${fmt(r.totalInvested)}<br><b>Juros ganhos:</b> <span style="color:var(--primary);">${fmt(r.totalInterestEarned)}</span><br><b>Patrimônio final:</b> <b>${fmt(r.finalBalance)}</b></div>`;
+}
+async function saveProfile() {
+  await api('/auth/profile', { method: 'PATCH', body: JSON.stringify({ goalMode: document.getElementById('pGoal').value, riskProfile: document.getElementById('pRisk').value, monthlyIncome: Number(document.getElementById('pInc').value), essentialsBudgetPct: Number(document.getElementById('pEss').value), savingsBudgetPct: Number(document.getElementById('pSav').value) }) });
+  alert('✅ Perfil personalizado salvo! Seu Plano de Ação foi recalculado.');
+  nav('plan');
+}
+
+function boot() {
+  if (!tok() || !usr()) return renderAuth();
+  document.getElementById('bnav').style.display = 'flex';
+  document.getElementById('logoutBtn').style.display = 'inline-flex';
+  nav('chat');
+}
+boot();
+</script>
+</body>
+</html>
